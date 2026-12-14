@@ -672,6 +672,11 @@ function _applyHybridEditorSection(sectionUrl, classChanged, isModelChange) {
                     return;
                 }
 
+                // the section was accepted, so field errors left from an earlier refused value no longer apply
+                section.querySelectorAll("dd > p.errorMessage").forEach(function (message) {
+                    message.textContent = "";
+                });
+
                 if (classChanged) {
                     _reloadHybridEditor(isModelChange, function () {
                         _refreshHybridDynamicsStep(done);

@@ -1065,7 +1065,7 @@ jobs:
 
       - name: Install test fixtures and prebuilt wheel (zero C++ recompile)
         run: |
-          pip install "${{ runner.temp }}/wheels/"tvb_library-*-cp312-abi3-*.whl pytest tvb-data matplotlib h5py
+          pip install "${{ runner.temp }}/wheels/"tvb_library-*-cp312-abi3-*.whl numba pytest tvb-data matplotlib h5py
           python - <<'PY'
           import os
           import shutil
@@ -1296,7 +1296,7 @@ jobs:
 
       - name: Run tvb_library tests (parallel xdist)
         run: |
-          mkdir -p "$HOME/.tvb-temp/logs"
+          python3 -c "from tvb.basic.profile import TvbProfile; TvbProfile.set_profile(TvbProfile.LIBRARY_PROFILE)"
           pytest -v -n auto tvb_library --cov --cov-report=xml && mv coverage.xml coverage-library.xml
 
       - name: Run tvb_storage tests
@@ -1376,14 +1376,17 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/siibra
-          key: Linux-siibra-v1-fw-${{ hashFiles('tvb_build/docker/requirements_group') }}
+          key: Linux-siibra-v2-fw-${{ hashFiles('tvb_build/docker/requirements_group') }}
           restore-keys: |
-            Linux-siibra-v1-fw-
+            Linux-siibra-v2-fw-
 
       - name: Run tvb_framework tests
         env:
           KEYCLOAK_CLIENT_ID: ${{ secrets.KEYCLOAK_CLIENT_ID }}
           KEYCLOAK_CLIENT_SECRET: ${{ secrets.KEYCLOAK_CLIENT_SECRET }}
+          SIIBRA_NG_VOL_USE_CACHE: "1"
+          SIIBRA_CACHE_SIZE_GIB: "5"
+          SKIP_CACHEINIT_MAINTENANCE: "1"
         run: |
           mkdir -p "$HOME/.cache/siibra"
           export SIIBRA_CACHEDIR="$HOME/.cache/siibra"
@@ -1499,11 +1502,15 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/siibra
-          key: Linux-siibra-v1-fw-${{ hashFiles('tvb_build/docker/requirements_group') }}
+          key: Linux-siibra-v2-fw-${{ hashFiles('tvb_build/docker/requirements_group') }}
           restore-keys: |
-            Linux-siibra-v1-fw-
+            Linux-siibra-v2-fw-
 
       - name: Run framework tests (PostgreSQL)
+        env:
+          SIIBRA_NG_VOL_USE_CACHE: "1"
+          SIIBRA_CACHE_SIZE_GIB: "5"
+          SKIP_CACHEINIT_MAINTENANCE: "1"
         run: |
           mkdir -p "$HOME/.cache/siibra"
           export SIIBRA_CACHEDIR="$HOME/.cache/siibra"
@@ -1632,14 +1639,17 @@ jobs:
         uses: actions/cache@v4
         with:
           path: C:\siibra_cache
-          key: Windows-siibra-v1-fw-${{ hashFiles('tvb_build/docker/requirements_group') }}
+          key: Windows-siibra-v2-fw-${{ hashFiles('tvb_build/docker/requirements_group') }}
           restore-keys: |
-            Windows-siibra-v1-fw-
+            Windows-siibra-v2-fw-
 
       - name: Run framework tests
         shell: pwsh
         env:
           SIIBRA_CACHEDIR: C:\siibra_cache
+          SIIBRA_NG_VOL_USE_CACHE: "1"
+          SIIBRA_CACHE_SIZE_GIB: "5"
+          SKIP_CACHEINIT_MAINTENANCE: "1"
         run: |
           New-Item -ItemType Directory -Force -Path C:\siibra_cache | Out-Null
           Set-Location tvb_framework
@@ -1710,15 +1720,18 @@ jobs:
         uses: actions/cache@v4
         with:
           path: C:\siibra_cache
-          key: Windows-siibra-v1-nb-${{ hashFiles('tvb_build/docker/requirements_group') }}
+          key: Windows-siibra-v2-nb-${{ hashFiles('tvb_build/docker/requirements_group') }}
           restore-keys: |
-            Windows-siibra-v1-fw-
-            Windows-siibra-v1-nb-
+            Windows-siibra-v2-fw-
+            Windows-siibra-v2-nb-
 
       - name: Run notebooks (3 parallel workers)
         shell: pwsh
         env:
           SIIBRA_CACHEDIR: C:\siibra_cache
+          SIIBRA_NG_VOL_USE_CACHE: "1"
+          SIIBRA_CACHE_SIZE_GIB: "5"
+          SKIP_CACHEINIT_MAINTENANCE: "1"
           TVB_NOTEBOOK_WORKERS: "3"
         run: |
           New-Item -ItemType Directory -Force -Path C:\siibra_cache | Out-Null

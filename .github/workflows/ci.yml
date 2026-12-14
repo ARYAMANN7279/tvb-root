@@ -122,12 +122,12 @@ jobs:
             -DTVB_CPP_BUILD_EXTENSION=OFF \
             -DTVB_CPP_BUILD_TESTS=ON \
             -DTVB_CPP_SANITIZERS=ON
-          cmake --build build_ctest --parallel
+          cmake --build build_ctest --parallel 2
           # Mesa Lavapipe ICD performs a one-time pthread_once allocation inside
           # libvulkan's vkEnumeratePhysicalDevices that is not freed on dlclose.
           printf 'leak:libvulkan.so.1\nleak:vkEnumeratePhysicalDevices\n' > build_ctest/lsan.supp
           LSAN_OPTIONS="suppressions=$PWD/build_ctest/lsan.supp" \
-            ctest --test-dir build_ctest --output-on-failure --parallel
+            ctest --test-dir build_ctest --output-on-failure
 
   cpp-tsan:
     name: C++ CTest (ThreadSanitizer)
@@ -150,7 +150,7 @@ jobs:
             -DTVB_CPP_SANITIZERS=OFF \
             -DCMAKE_CXX_FLAGS="-fsanitize=thread -fno-omit-frame-pointer" \
             -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread"
-          cmake --build build_ctest_tsan --target tvb_ir_unit_tests --parallel
+          cmake --build build_ctest_tsan --target tvb_ir_unit_tests --parallel 2
           ./build_ctest_tsan/tvb_ir_unit_tests
 
   cpp-editable-and-isa-hygiene:
@@ -1065,8 +1065,7 @@ jobs:
 
       - name: Install test fixtures and prebuilt wheel (zero C++ recompile)
         run: |
-          pip install numpy scipy numba six pytest tvb-data matplotlib h5py
-          pip install --no-deps --no-index --find-links "${{ runner.temp }}/wheels" tvb-library
+          pip install "${{ runner.temp }}/wheels/"tvb_library-*-cp312-abi3-*.whl pytest tvb-data matplotlib h5py
           python - <<'PY'
           import os
           import shutil
@@ -1296,7 +1295,9 @@ jobs:
         run: cd tvb_data && pip install -e .
 
       - name: Run tvb_library tests (parallel xdist)
-        run: pytest -v -n auto tvb_library --cov --cov-report=xml && mv coverage.xml coverage-library.xml
+        run: |
+          mkdir -p "$HOME/.tvb-temp/logs"
+          pytest -v -n auto tvb_library --cov --cov-report=xml && mv coverage.xml coverage-library.xml
 
       - name: Run tvb_storage tests
         run: pytest -v tvb_storage --cov --cov-report=xml && mv coverage.xml coverage-storage.xml
@@ -1538,7 +1539,7 @@ jobs:
           python3 -m pip install --upgrade setuptools pip wheel
           pip3 install --user --upgrade numpy cython pytest
           pip3 install --user --no-build-isolation tvb-gdist
-          pip3 install --user --no-index --find-links "${{ runner.temp }}/wheels" tvb-library
+          pip3 install --user "${{ runner.temp }}/wheels/"tvb_library-*-cp312-abi3-*.whl
 
       - name: Cache tvb_data
         id: cache-data

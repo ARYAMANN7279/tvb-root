@@ -2211,7 +2211,7 @@ assert sim.last_run_diagnostics["cpp_executor_supported"] is None
 
 
 def test_cmake_and_ci_distribution_hygiene():
-    # Resolve tvb_library/CMakeLists.txt and repo-root .github/workflows/cpp-backend.yml.
+    # Resolve tvb_library/CMakeLists.txt and repo-root .github/workflows/ci.yml.
     # Gracefully skip if running from an installed wheel outside a source checkout.
     here = Path(__file__).resolve()
     tvb_lib_dir = None
@@ -2233,18 +2233,31 @@ def test_cmake_and_ci_distribution_hygiene():
     assert "tvb_unit_tests" in cmake_txt
     assert "tvb_ir_unit_tests" in cmake_txt
 
-    workflow_path = tvb_lib_dir.parent / ".github" / "workflows" / "cpp-backend.yml"
+    workflow_path = tvb_lib_dir.parent / ".github" / "workflows" / "ci.yml"
     if not workflow_path.is_file():
-        pytest.skip("CI workflow .github/workflows/cpp-backend.yml not present outside git repo")
+        pytest.skip("CI workflow .github/workflows/ci.yml not present outside git repo")
 
     wf_txt = workflow_path.read_text(encoding="utf-8")
     required_jobs = (
-        "build-test",
+        "cpp-asan-ubsan",
+        "cpp-tsan",
+        "cpp-editable-and-isa-hygiene",
+        "cpp-pytest",
         "wasm32-smoke",
         "sdist-pregen-wheel",
         "pure-python-no-ext",
+        "pure-python-py310",
         "build_sdist",
-        "build_wheels",
+        "build_wheels_linux",
+        "build_wheels_macos",
+        "build_wheels_windows",
+        "wheel-py313-smoke",
+        "test-library-storage",
+        "test-framework",
+        "test-pg",
+        "test-win",
+        "test-notebooks",
+        "test-contrib",
     )
 
     try:
@@ -2256,11 +2269,11 @@ def test_cmake_and_ci_distribution_hygiene():
         doc = yaml.safe_load(wf_txt)
         assert isinstance(doc, dict) and "jobs" in doc
         for job in required_jobs:
-            assert job in doc["jobs"], f"Missing required CI job {job!r} in cpp-backend.yml"
+            assert job in doc["jobs"], f"Missing required CI job {job!r} in ci.yml"
     else:
         for job in required_jobs:
             assert re.search(rf"(?m)^  {re.escape(job)}:\s*$", wf_txt), (
-                f"Missing required CI job header {job!r} in cpp-backend.yml"
+                f"Missing required CI job header {job!r} in ci.yml"
             )
 
     assert "test_cpp_classic_simulator.py" in wf_txt
@@ -2636,13 +2649,14 @@ def test_readme_and_workflow_docs_hygiene():
     assert "v1 `Sim`" not in readme_txt
     assert "Unified v2 IR (`IrRunner` / `SweepRunner`)" in readme_txt
 
-    win_yml_path = tvb_lib_dir.parent / ".github" / "workflows" / "win-tests.yml"
-    if not win_yml_path.is_file():
-        pytest.skip("CI workflow .github/workflows/win-tests.yml not present outside git repo")
-    win_yml = win_yml_path.read_text(encoding="utf-8")
-    trailing = [
-        idx + 1
-        for idx, line in enumerate(win_yml.splitlines())
-        if line != line.rstrip(" \t")
-    ]
-    assert not trailing, f"Trailing whitespace in .github/workflows/win-tests.yml lines: {trailing}"
+    for wf_name in ("ci.yml", "wheels.yml"):
+        wf_path = tvb_lib_dir.parent / ".github" / "workflows" / wf_name
+        if not wf_path.is_file():
+            pytest.skip(f"CI workflow .github/workflows/{wf_name} not present outside git repo")
+        wf_txt = wf_path.read_text(encoding="utf-8")
+        trailing = [
+            idx + 1
+            for idx, line in enumerate(wf_txt.splitlines())
+            if line != line.rstrip(" \t")
+        ]
+        assert not trailing, f"Trailing whitespace in .github/workflows/{wf_name} lines: {trailing}"

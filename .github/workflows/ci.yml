@@ -1,5 +1,26 @@
 name: CI
 
+# Unified CI pipeline with zero coverage loss.
+#
+# Why consolidated into one workflow:
+#   GitHub Actions artifacts are scoped to a single workflow run, so separate
+#   workflow files cannot share prebuilt wheels on PR/push runs. Consolidating
+#   builds the sdist and per-OS wheels once and reuses them across all Python
+#   and OS test jobs (via TVB_SKIP_LIBRARY_INSTALL=1). Release/manual PyPI
+#   publishing remains in .github/workflows/wheels.yml.
+#
+# Former workflow -> equivalent job(s) in this file:
+#   - build.yml          -> test-library-storage (3.11/3.12/3.13),
+#                           test-framework (3.11/3.12/3.13), sonarcloud
+#   - cpp-backend.yml    -> build_sdist, build_wheels_{linux,macos,windows},
+#                           cpp-asan-ubsan, cpp-tsan, cpp-editable-and-isa-hygiene,
+#                           cpp-pytest, wheel-py313-smoke, wasm32-smoke,
+#                           sdist-pregen-wheel, pure-python-{no-ext,py310}, collect
+#   - pg-tests.yml       -> test-pg
+#   - win-tests.yml      -> test-win
+#   - notebooks.yml      -> test-notebooks
+#   - contrib-tests.yml  -> test-contrib
+
 on:
   push:
     branches:

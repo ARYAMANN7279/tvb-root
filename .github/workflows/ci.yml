@@ -1263,7 +1263,7 @@ jobs:
         env:
           TVB_SKIP_LIBRARY_INSTALL: "1"
         run: |
-          pip3 install --no-deps --user --no-index --find-links "${{ runner.temp }}/wheels" tvb-library
+          pip3 install --no-deps --no-index --find-links "${{ runner.temp }}/wheels" tvb-library
           (cd tvb_build && bash install_full_tvb.sh)
           python3 - <<'PY'
           import os
@@ -1351,7 +1351,7 @@ jobs:
         env:
           TVB_SKIP_LIBRARY_INSTALL: "1"
         run: |
-          pip3 install --no-deps --user --no-index --find-links "${{ runner.temp }}/wheels" tvb-library
+          pip3 install --no-deps --no-index --find-links "${{ runner.temp }}/wheels" tvb-library
           (cd tvb_build && bash install_full_tvb.sh)
 
       - name: Cache tvb_data
@@ -1477,7 +1477,7 @@ jobs:
         env:
           TVB_SKIP_LIBRARY_INSTALL: "1"
         run: |
-          pip3 install --no-deps --user --no-index --find-links "${{ runner.temp }}/wheels" tvb-library
+          pip3 install --no-deps --no-index --find-links "${{ runner.temp }}/wheels" tvb-library
           (cd tvb_build && bash install_full_tvb.sh)
 
       - name: Cache tvb_data

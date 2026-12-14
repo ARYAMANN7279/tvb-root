@@ -740,12 +740,20 @@ document.addEventListener("change", function (event) {
     _applyHybridEditorSection(section.id, classChanged, isModelChange);
 });
 
-// Enter in a field would submit its section as a page of its own; it is applied like a change instead.
+// Enter would open the step as a plain page. In the Subnetwork editor it applies the section, elsewhere it presses Next.
 document.addEventListener("submit", function (event) {
     const section = _editorSectionOf(event.target);
     if (section !== null) {
         event.preventDefault();
         _applyHybridEditorSection(section.id, false, false);
+        return;
+    }
+    if (event.target.closest("#" + HYBRID_FORMS_DIV) !== null) {
+        event.preventDefault();
+        const next = event.target.querySelector("button[name='next']");
+        if (next !== null) {
+            next.click();
+        }
     }
 });
 
